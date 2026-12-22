@@ -1,0 +1,35 @@
+{
+  "name": "snowbody",
+  "productName": "Snowbody",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ride a whole mountain down to a village at dusk.",
+  "author": "Snowbody",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.snowbody.game",
+    "electronLanguages": ["en-US"],
+    "files": [
+      "main.js",
+      "package.json",
+      { "from": "..", "to": "game", "filter": ["*.{html,js,wasm,webp,jpg,woff2}"] }
+    ],
+    "win": { "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "artifactName": "Snowbody-Setup-${version}.${ext}"
+    }
+  }
+}

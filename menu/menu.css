@@ -1,0 +1,100 @@
+/* The game's own type, navy, cream and orange. --p is one step of the grid: 1px in a 1000px high window. */
+.hf .ways, .hf .who { display: none !important }
+.in-menu .hf, .in-menu #first b, .in-menu #first p { visibility: hidden }
+
+#menu { --p: clamp(.72px, min(.1vh, .0588vw), 2px); --navy: #14233f; --cream: #fdfaf3; --orange: #e2692c; --ease: cubic-bezier(.2, .7, .2, 1);
+  --ink: var(--cream); --quiet: #fdfaf3b8; --line: #fdfaf31f; --lit: #fdfaf31a; --well: #0a14299c;
+  position: fixed; inset: 0; z-index: 5; overflow: auto; color: var(--ink); user-select: none; -webkit-user-select: none;
+  font: 500 calc(var(--p)*22)/1.3 Hush, Futura, "Century Gothic", sans-serif }
+#menu[hidden], #pause[hidden] { display: none }
+#menu button, #pause { all: unset; box-sizing: border-box; cursor: pointer }
+#menu h1, #menu h2, #menu p { margin: 0; font-weight: 500 }
+#menu .panel { box-sizing: border-box; display: flex; flex-direction: column }
+#menu .panel > * { animation: menu-in .28s var(--ease) }
+@keyframes menu-in { from { opacity: 0; transform: translateY(calc(var(--p)*8)) } }
+
+/* Start: hangs from the logo, over the open sky. */
+#menu.start { --ink: var(--navy); --quiet: #14233fd9; --lit: #ffffff66; pointer-events: none }
+#menu.start .panel { position: absolute; left: var(--left, 60vw); top: calc(var(--top, 26vh) + var(--p)*32); width: var(--wide, 32vw); min-width: calc(var(--p)*440) }
+#menu.start .panel > * { pointer-events: auto }
+
+/* Pause, settings and controls: one column over the ride, which stays in view on the right. */
+#menu:not(.start) { background: linear-gradient(90deg, #0d1830f2, #0d1830e0 34%, #0d183073 68%, #0d18303d) }
+#menu:not(.start) .panel { min-height: 100%; width: calc(var(--p)*744); max-width: 100%; margin-left: 6vw; padding: calc(var(--p)*96) 0 calc(var(--p)*112); justify-content: center }
+#menu h1 { margin-bottom: calc(var(--p)*32); font-size: calc(var(--p)*72); line-height: 1; letter-spacing: -.02em }
+
+/* Ride with: the button, and the switch inside it. */
+#menu .ride { position: relative; display: flex; align-items: center; height: calc(var(--p)*80); border-radius: calc(var(--p)*16); background: var(--navy); color: var(--cream); transition: background-color .16s var(--ease) }
+#menu:not(.start) .ride { width: calc(var(--p)*560); max-width: 100%; background: var(--cream); color: var(--navy) }
+#menu .ride:hover, #menu .ride:focus-within { background: #1d3157 }
+#menu:not(.start) .ride:hover, #menu:not(.start) .ride:focus-within { background: #fff }
+#menu .ride::after { content: ''; position: absolute; left: calc(var(--p)*28); right: calc(var(--p)*28); bottom: calc(var(--p)*6); height: calc(var(--p)*4); border-radius: calc(var(--p)*2); background: var(--orange); transform: scaleX(var(--done, 0)); transform-origin: 0 50%; transition: transform .3s linear; pointer-events: none }
+#menu .go { flex: 1; height: 100%; display: flex; align-items: center; padding-left: calc(var(--p)*28); border-radius: inherit; font-size: calc(var(--p)*34); font-weight: 600; white-space: nowrap }
+#menu .ride .switch { margin-right: calc(var(--p)*12); --well: #ffffff1f; --pick: #c2501a; --picked: #fff }
+#menu:not(.start) .ride .switch { --well: #14233f17 }
+#menu .ride .switch button { height: calc(var(--p)*48); min-width: calc(var(--p)*104); font-size: calc(var(--p)*24) }
+
+/* A switch: equal parts, and a plate that slides under the one chosen. */
+#menu .switch { position: relative; flex: none; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: calc(var(--p)*4); border-radius: calc(var(--p)*12); background: var(--well) }
+#menu .switch::before { content: ''; position: absolute; top: calc(var(--p)*4); bottom: calc(var(--p)*4); left: calc(var(--p)*4); width: calc((100% - var(--p)*8)/var(--n)); border-radius: calc(var(--p)*8);
+  background: var(--pick, var(--cream)); transform: translateX(calc(var(--at)*100%)); transition: transform .24s var(--ease) }
+#menu .switch button { position: relative; height: calc(var(--p)*40); min-width: calc(var(--p)*76); padding: 0 calc(var(--p)*12); display: grid; place-items: center; border-radius: calc(var(--p)*8); font-size: calc(var(--p)*20); white-space: nowrap; transition: color .16s var(--ease) }
+#menu .switch button[aria-checked=true] { color: var(--picked, var(--navy)) }
+
+/* The list. */
+#menu nav { display: flex; flex-direction: column; align-items: flex-start }
+#menu .item { position: relative; display: flex; align-items: center; height: calc(var(--p)*52); padding: 0 calc(var(--p)*28); border-radius: calc(var(--p)*12); font-size: calc(var(--p)*28); white-space: nowrap; transition: padding-left .2s var(--ease), background-color .16s var(--ease) }
+#menu:not(.start) .item { margin-left: calc(var(--p)*-28) }
+#menu .carve { position: absolute; left: calc(var(--p)*20); width: calc(var(--p)*40); fill: none; stroke: var(--orange); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 90; stroke-dashoffset: 90; opacity: 0; transition: stroke-dashoffset .32s var(--ease), opacity .1s }
+#menu .item:focus { padding-left: calc(var(--p)*76); background: var(--lit) }
+#menu .item:focus .carve { stroke-dashoffset: 0; opacity: 1 }
+#menu .item:active, #menu .go:active { opacity: .8 }
+#menu .stop:focus { outline: none }
+#menu .go:focus-visible { outline: calc(var(--p)*3) solid var(--orange); outline-offset: calc(var(--p)*3) }
+
+#menu .message { min-height: calc(var(--p)*28); margin: calc(var(--p)*12) 0; padding-left: calc(var(--p)*28); font-size: calc(var(--p)*20); line-height: calc(var(--p)*28); max-width: calc(var(--p)*560); box-sizing: border-box }
+#menu:not(.start) .message { padding-left: 0 }
+
+/* Settings. */
+#menu .rows { margin: 0 calc(var(--p)*-20) calc(var(--p)*24) }
+#menu .row { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--p)*24); min-height: calc(var(--p)*80); padding: 0 calc(var(--p)*20); border-radius: calc(var(--p)*16); transition: background-color .16s var(--ease) }
+#menu .row:focus, #menu .row:focus-within { background: var(--lit) }
+#menu .label { display: flex; flex-direction: column; font-size: calc(var(--p)*24) }
+#menu small { font-size: calc(var(--p)*18); color: var(--quiet) }
+#menu .volume { display: flex; align-items: center; gap: calc(var(--p)*16) }
+#menu output { width: calc(var(--p)*40); text-align: right; font-size: calc(var(--p)*20); font-variant-numeric: tabular-nums }
+#menu input { appearance: none; width: calc(var(--p)*280); height: calc(var(--p)*32); margin: 0; background: none; cursor: pointer; outline: none }
+#menu input::-webkit-slider-runnable-track { height: calc(var(--p)*6); border-radius: calc(var(--p)*3); background: linear-gradient(90deg, var(--cream) var(--full), #fdfaf338 var(--full)) }
+#menu input::-webkit-slider-thumb { appearance: none; width: calc(var(--p)*24); height: calc(var(--p)*24); margin-top: calc(var(--p)*-9); border-radius: 50%; background: var(--cream) }
+
+/* Controls. */
+#menu .lists { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--p)*56); margin-bottom: calc(var(--p)*32) }
+#menu h2 { padding-bottom: calc(var(--p)*8); font-size: calc(var(--p)*28) }
+#menu .line { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--p)*16); height: calc(var(--p)*48); border-top: 1px solid var(--line); font-size: calc(var(--p)*20); white-space: nowrap }
+#menu .how { color: var(--quiet) }
+#menu .keys { display: inline-flex; gap: calc(var(--p)*4) }
+#menu kbd { box-sizing: border-box; min-width: calc(var(--p)*32); height: calc(var(--p)*32); padding: 0 calc(var(--p)*8); display: grid; place-items: center; border-radius: calc(var(--p)*6); font: inherit; font-size: calc(var(--p)*18); line-height: 1; box-shadow: inset 0 0 0 max(1px, calc(var(--p)*1.5)) currentColor }
+
+#menu .hints { position: fixed; left: 6vw; bottom: calc(var(--p)*40); display: flex; gap: calc(var(--p)*32); font-size: calc(var(--p)*18); color: var(--quiet) }
+#menu.start .hints { left: calc(var(--p)*48); pointer-events: none }
+#menu .hints > span { display: flex; align-items: center; gap: calc(var(--p)*10) }
+
+/* While riding: the two corner buttons are one pair. */
+#pause, .hf .tune { --d: max(44px, calc(min(1vh, .62vw)*4.8)) }
+#pause { position: fixed; z-index: 4; top: calc(min(1vh, .62vw)*2.4); right: calc(min(1vh, .62vw)*2.4); width: var(--d); height: var(--d); display: grid; place-items: center; border-radius: 28%; color: #fff; background: #14233f8c; transition: background-color .16s }
+#pause svg { width: 60%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round }
+#pause:hover, #pause:focus-visible { background: #14233fd9 }
+#pause:focus-visible { outline: 2px solid #e2692c }
+.hf .tune.ride { min-width: var(--d); height: var(--d); box-sizing: border-box; border-radius: calc(var(--d)*.28); background: #14233f8c }
+
+/* The camera view (mirror.js). Doubled class names win over the game's own rules, which come later. */
+.hf .lens.lens { width: calc(min(1vh, .62vw)*21); filter: none; box-shadow: 0 calc(min(1vh, .62vw)*.6) calc(min(1vh, .62vw)*2.4) #0a14294d; transition: none }
+.hf .stage.stage.lost .lens { width: calc(min(1vh, .62vw)*40) }
+.hf .stage.stage.look .lens { width: min(82vh, 46vw) }
+.hf .stage.stage.look { bottom: 50%; transform: translateY(56%) }
+.hf .word.word.look { width: min(82vh, 46vw); top: calc(50% - min(61.5vh, 34.5vw)*.44 - 8vh); font-size: calc(min(1vh, .62vw)*5); font-weight: 600; letter-spacing: -.01em }
+@media (max-aspect-ratio: 1/1) {
+  .hf .stage.stage.look { bottom: 4vh; transform: none }
+  .hf .stage.stage.look .lens { width: min(86vw, 62vh) }
+  .hf .word.word.look { top: 6vh; width: auto }
+}

@@ -1,12 +1,13 @@
-// Snowbody as a Windows app: a window around the unmodified web build.
-const { app, BrowserWindow, Menu, dialog, protocol, session } = require('electron');
+// Snowbody as a Windows app: a window around the web build, with a menu added (see prepare.js).
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const ORIGIN = 'app://snowbody';
-const ROOT = app.isPackaged ? path.join(__dirname, 'game') : path.join(__dirname, '..');
+const ROOT = path.join(__dirname, 'game'); // made by prepare.js
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.wasm': 'application/wasm',
   '.webp': 'image/webp',
@@ -50,12 +51,15 @@ function openWindow() {
     show: false,
     title: 'Snowbody',
     backgroundColor: '#a9bfd0',
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
   win.once('ready-to-show', () => {
     win.maximize();
     win.show();
   });
+  for (const change of ['enter-full-screen', 'leave-full-screen']) {
+    win.on(change, () => win.webContents.send('full-screen', win.isFullScreen()));
+  }
   win.on('closed', () => { win = null; });
 
   const page = win.webContents;
@@ -103,6 +107,8 @@ if (!app.requestSingleInstanceLock()) {
     });
     session.defaultSession.setPermissionCheckHandler((_page, permission, _origin, details) =>
       ALLOWED.has(permission) && details.mediaType !== 'audio');
+    ipcMain.on('quit', () => app.quit());
+    ipcMain.on('full-screen', (_event, on) => win?.setFullScreen(on));
     openWindow();
   });
 }
